@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Clinical Task Optimizer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: #f8f9fa;
+    min-height: 100vh;
+    padding: 0;
+    margin: 0;
+    color: #404854;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+header {
+    background: white;
+    padding: 20px 30px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #e8eaed;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    color: #202124;
+    font-size: 26px;
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: -0.5px;
+}
+
+header p {
+    display: none;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    background: white;
+    padding: 0;
+    border-bottom: 1px solid #e8eaed;
+    margin-left: 30px;
+    margin-right: 30px;
+    margin-bottom: 0;
+}
+
+.nav-tabs button {
+    padding: 14px 20px;
+    border: none;
+    background: transparent;
+    color: #5f6368;
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    border-bottom: 3px solid transparent;
+    margin: 0;
+}
+
+.nav-tabs button:hover {
+    background: transparent;
+    color: #202124;
+    border-bottom-color: #dadce0;
+}
+
+.nav-tabs button.active {
+    background: transparent;
+    color: #1a73e8;
+    border-bottom-color: #1a73e8;
+    box-shadow: none;
+}
+
+.nav-tabs button.nav-btn {
+    background: transparent;
+    color: #5f6368;
+    border: none;
+}
+
+.nav-tabs button.nav-btn:hover {
+    color: #1a73e8;
+    border-bottom-color: transparent;
+}
+
+.content-section {
+    display: none;
+    background: white;
+    padding: 30px;
+    margin: 0 30px;
+    animation: fadeIn 0.3s ease;
+}
+
+.content-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.content-section h2 {
+    color: #202124;
+    margin-bottom: 4px;
+    font-size: 22px;
+    font-weight: 500;
+    border-bottom: none;
+    padding-bottom: 0;
+    letter-spacing: -0.3px;
+}
+
+.content-section > p {
+    display: none;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: #202124;
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-size: 13px;
+    letter-spacing: 0;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: #bdc1c6;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #1a73e8;
+    background: white;
+    box-shadow: 0 1px 3px rgba(26, 115, 232, 0.2);
+}
+
+.btn {
+    padding: 11px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.btn-primary {
+    background: #1a73e8;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1565c0;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, 0.25);
+}
+
+.btn-secondary {
+    background: white;
+    color: #1a73e8;
+    border: 1px solid #dadce0;
+}
+
+.btn-secondary:hover {
+    border-color: #1a73e8;
+    background: #f8f9fa;
+}
+
+.result-box {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#result {
+    background: #f8f9fa;
+    color: #404854;
+    border-left: 3px solid #dadce0;
+    box-shadow: none;
+}
+
+#result.safe {
+    background: #f8f9fa;
+    color: #1e8e3e;
+    border-left-color: #1e8e3e;
+}
+
+#result.unsafe {
+    background: #f8f9fa;
+    color: #d33b27;
+    border-left-color: #d33b27;
+}
+
+#priorityResult {
+    background: #f8f9fa;
+    color: #404854;
+    border-left: 3px solid #dadce0;
+    box-shadow: none;
+}
+
+#priorityResult.high {
+    background: #f8f9fa;
+    color: #d33b27;
+    border-left-color: #d33b27;
+}
+
+#priorityResult.normal {
+    background: #f8f9fa;
+    color: #1e8e3e;
+    border-left-color: #1e8e3e;
+}
+
+.message-box {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    text-align: center;
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-left: 3px solid #dadce0;
+    box-shadow: none;
+}
+
+#conflictMsg {
+    background: #f8f9fa;
+    color: #404854;
+    border-left-color: #dadce0;
+}
+
+#conflictMsg.conflict {
+    background: #f8f9fa;
+    color: #d33b27;
+    border-left-color: #d33b27;
+}
+
+#conflictMsg.success {
+    background: #f8f9fa;
+    color: #1e8e3e;
+    border-left-color: #1e8e3e;
+}
+
+.task-list {
+    margin-top: 25px;
+}
+
+.task-list h3 {
+    color: #202124;
+    margin-bottom: 15px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+#taskList {
+    list-style: none;
+}
+
+#taskList li {
+    background: white;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    border-left: 3px solid #dadce0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: none;
+    border: 1px solid #e8eaed;
+    border-left-width: 3px;
+}
+
+#taskList li:hover {
+    background: white;
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-left-color: #1a73e8;
+}
+
+
+#taskList li.completed {
+    background: #f8f9fa;
+    border-left-color: #1e8e3e;
+    text-decoration: line-through;
+    color: #9aa0a6;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+/* KPI CARDS STYLES */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.kpi-card {
+    background: white;
+    padding: 22px;
+    border-radius: 4px;
+    text-align: center;
+    box-shadow: none;
+    transition: all 0.2s ease;
+    border: 1px solid #e8eaed;
+    border-left: 3px solid #dadce0;
+}
+
+.kpi-card:hover {
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-left-color: #1a73e8;
+}
+
+.kpi-card:nth-child(2) {
+    border-left-color: #dadce0;
+}
+
+.kpi-card:nth-child(2):hover {
+    border-left-color: #1a73e8;
+}
+
+.kpi-card:nth-child(3) {
+    border-left-color: #dadce0;
+}
+
+.kpi-card:nth-child(3):hover {
+    border-left-color: #1a73e8;
+}
+
+.kpi-card:nth-child(4) {
+    border-left-color: #dadce0;
+}
+
+.kpi-card:nth-child(4):hover {
+    border-left-color: #1a73e8;
+}
+
+.kpi-card:nth-child(5) {
+    border-left-color: #dadce0;
+}
+
+.kpi-card:nth-child(5):hover {
+    border-left-color: #1a73e8;
+}
+
+.kpi-card:nth-child(6) {
+    border-left-color: #dadce0;
+}
+
+.kpi-card:nth-child(6):hover {
+    border-left-color: #1a73e8;
+}
+
+.kpi-icon {
+    display: none;
+}
+
+.kpi-label {
+    color: #5f6368;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.kpi-value {
+    color: #202124;
+    font-size: 28px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.kpi-description {
+    color: #9aa0a6;
+    font-size: 11px;
+}
+
+/* UPCOMING TASKS STYLES */
+.upcoming-tasks {
+    background: white;
+    padding: 24px;
+    border-radius: 4px;
+    box-shadow: none;
+    border: 1px solid #e8eaed;
+}
+
+.upcoming-tasks h3 {
+    color: #202124;
+    margin-bottom: 20px;
+    font-size: 15px;
+    border-bottom: none;
+    padding-bottom: 0;
+    font-weight: 500;
+}
+
+.tasks-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 4px;
+    background: white;
+    border-left: 3px solid #dadce0;
+    box-shadow: none;
+    transition: all 0.2s ease;
+    border: 1px solid #e8eaed;
+    border-left-width: 3px;
+}
+
+.task-item:hover {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transform: none;
+    border-left-color: #1a73e8;
+}
+
+.task-item.upcoming {
+    border-left-color: #1a73e8;
+}
+
+.task-time {
+    color: #1a73e8;
+    font-weight: 500;
+    min-width: 70px;
+    font-size: 12px;
+}
+
+.task-details {
+    flex: 1;
+    margin: 0 16px;
+}
+
+.task-patient {
+    color: #202124;
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.task-action {
+    color: #5f6368;
+    font-size: 12px;
+}
+
+.task-status {
+    background: #f8f9fa;
+    color: #1a73e8;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 1px solid #dadce0;
+}
+
+/* PATIENT REGISTRATION STYLES */
+.patient-list {
+    background: white;
+    padding: 24px;
+    border-radius: 4px;
+    margin-top: 30px;
+    box-shadow: none;
+    border: 1px solid #e8eaed;
+}
+
+.patient-list h3 {
+    color: #202124;
+    margin-bottom: 20px;
+    font-size: 15px;
+    border-bottom: none;
+    padding-bottom: 0;
+    font-weight: 500;
+}
+
+.patients-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.patient-card {
+    background: white;
+    padding: 16px;
+    border-radius: 4px;
+    border-left: 3px solid #dadce0;
+    transition: all 0.2s ease;
+    box-shadow: none;
+    border: 1px solid #e8eaed;
+    border-left-width: 3px;
+}
+
+.patient-card:hover {
+    background: white;
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    border-left-color: #1a73e8;
+}
+
+.patient-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.patient-name {
+    color: #202124;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.patient-badge {
+    background: #e8f0fe;
+    color: #1a73e8;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #c5d9f1;
+}
+
+.patient-info {
+    color: #5f6368;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.patient-info span {
+    display: inline-block;
+    margin-right: 16px;
+}
+
+#registrationMsg {
+    background: #f8f9fa;
+    color: #404854;
+    border-left: 3px solid #dadce0;
+    box-shadow: none;
+}
+
+#registrationMsg.success {
+    background: #f8f9fa;
+    color: #1e8e3e;
+    border-left-color: #1e8e3e;
+}
+
+#registrationMsg.error {
+    background: #f8f9fa;
+    color: #d33b27;
+    border-left-color: #d33b27;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .patient-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .task-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .task-details {
+        margin: 10px 0;
+    }
+    
+    .nav-tabs {
+        justify-content: center;
+    }
+    
+    header h1 {
+        font-size: 24px;
+    }
+}
+
+/* LOGIN SECTION STYLES */
+.login-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+    padding: 20px;
+    z-index: 1000;
+}
+
+.login-container.active {
+    display: flex;
+}
+
+.dashboard-wrapper {
+    display: none;
+}
+
+.dashboard-wrapper.active {
+    display: block;
+}
+
+.login-box {
+    background: white;
+    padding: 50px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 400px;
+    animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.login-header h1 {
+    color: #202124;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: #5f6368;
+    font-size: 14px;
+}
+
+.login-box .form-group {
+    margin-bottom: 20px;
+}
+
+.login-box form button {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* MAIN DASHBOARD SECTION STYLES */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 30px 0;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 24px;
+    border-radius: 4px;
+    border: 1px solid #e8eaed;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: none;
+    font-family: inherit;
+}
+
+.dashboard-card:hover {
+    border-color: #1a73e8;
+    transform: none;
+    box-shadow: 0 2px 6px rgba(26, 115, 232, 0.2);
+    background: white;
+}
+
+.dashboard-card:active {
+    transform: none;
+}
+
+.card-icon {
+    display: none;
+}
+
+.card-title {
+    color: #202124;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.card-description {
+    color: #5f6368;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* TASK FILTER AND CONTROL STYLES */
+.task-controls {
+    background: white;
+    padding: 16px;
+    border-radius: 4px;
+    margin-bottom: 25px;
+    border: 1px solid #e8eaed;
+    box-shadow: none;
+}
+
+.filter-btn {
+    padding: 8px 12px;
+    border: 1px solid #dadce0;
+    background: white;
+    color: #5f6368;
+    font-weight: 500;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-right: 6px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+    border-color: #1a73e8;
+    color: #1a73e8;
+}
+
+.filter-btn.active {
+    background: #1a73e8;
+    color: white;
+    border-color: #1a73e8;
+}
+
+/* TASK ITEM STYLES WITH ACTIONS */
+.task-item {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border-left: 5px solid #3498db;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.task-item:hover {
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+    transform: translateY(-2px);
+}
+
+.task-item.completed {
+    background: white;
+    opacity: 0.6;
+}
+
+.task-item.completed .task-main {
+    text-decoration: line-through;
+    color: #9aa0a6;
+}
+
+.task-item.overdue {
+    background: white;
+    border-left-color: #d33b27;
+}
+
+.task-main {
+    flex: 1;
+    color: #404854;
+    font-size: 13px;
+}
+
+.task-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.task-btn {
+    padding: 6px 10px;
+    border: 1px solid dadce0;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.edit-btn {
+    background: white;
+    color: #1a73e8;
+    border-color: #1a73e8;
+}
+
+.edit-btn:hover {
+    background: #e8f0fe;
+}
+
+.delete-btn {
+    background: white;
+    color: #d33b27;
+    border-color: #d33b27;
+}
+
+.delete-btn:hover {
+    background: #fce8e6;
+}
+
+.complete-btn {
+    background: white;
+    color: #1e8e3e;
+    border-color: #1e8e3e;
+}
+
+.complete-btn:hover {
+    background: #e6f4ea;
+}
+
+/* PRIORITY QUEUE STYLES */
+.priority-queue {
+    background: white;
+    padding: 24px;
+    border-radius: 4px;
+    margin-top: 30px;
+    box-shadow: none;
+    border: 1px solid #e8eaed;
+}
+
+.priority-queue h3 {
+    color: #202124;
+    margin-bottom: 20px;
+    font-size: 15px;
+    border-bottom: none;
+    padding-bottom: 0;
+    font-weight: 500;
+}
+
+.priority-patient {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border-left: 3px solid #dadce0;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    gap: 12px;
+    border: 1px solid #e8eaed;
+    border-left-width: 3px;
+}
+
+.priority-patient:hover {
+    border-left-color: #1a73e8;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.priority-rank {
+    background: #e8f0fe;
+    color: #1a73e8;
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-weight: 600;
+    min-width: 32px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.priority-name {
+    flex: 1;
+    color: #202124;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.priority-remove {
+    padding: 4px 10px;
+    background: white;
+    color: #d33b27;
+    border: 1px solid #d33b27;
+    border-radius: 3px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 11px;
+    transition: all 0.2s ease;
+}
+
+.priority-remove:hover {
+    background: #fce8e6;
+}
+
+.priority-remove:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="login-container active">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>⚕️ Hospital Staff Portal</h1>
+                <p>Clinical Task Management System</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" placeholder="Enter your username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">Login</button>
+            </form>
+
+            <div id="loginError" style="color: #c0392b; margin-top: 15px; text-align: center; font-size: 14px; display: none;"></div>
+
+            <p style="text-align: center; color: #5f6368; margin-top: 20px; font-size: 12px;">
+                Demo Credentials: username: staff | password: 1234
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD (Hidden until login) -->
+    <div id="dashboard" class="dashboard-wrapper">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>Clinical Task Management</h1>
+                </div>
+                <button class="btn btn-secondary" onclick="handleLogout()" style="margin-top: 10px;">Logout</button>
+            </div>
+        </header>
+
+        <!-- MAIN SECTION - Main Dashboard with Navigation -->
+        <div id="mainSection" style="display: none;">
+            <div class="dashboard-grid">
+                <button class="dashboard-card" onclick="openModule('dashboard')">
+                    <div class="card-title">Analytics</div>
+                    <div class="card-description">View KPIs and task statistics</div>
+                </button>
+
+                <button class="dashboard-card" onclick="openModule('patients')">
+                    <div class="card-title">Patients</div>
+                    <div class="card-description">Manage patient records and information</div>
+                </button>
+
+                <button class="dashboard-card" onclick="openModule('scheduler')">
+                    <div class="card-title">Scheduler</div>
+                    <div class="card-description">Schedule and track patient care tasks</div>
+                </button>
+
+                <button class="dashboard-card" onclick="openModule('dosage')">
+                    <div class="card-title">Dosage</div>
+                    <div class="card-description">Calculate safe medication doses</div>
+                </button>
+
+                <button class="dashboard-card" onclick="openModule('priority')">
+                    <div class="card-title">Priority</div>
+                    <div class="card-description">Assess and prioritize patients</div>
+                </button>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+        <button class="nav-btn" onclick="backToMainDashboard()">Back</button>
+        <button class="active" onclick="showSection('dashboard')">Analytics</button>
+        <button onclick="showSection('patients')">Patients</button>
+        <button onclick="showSection('dose')">Dosage</button>
+        <button onclick="showSection('task')">Scheduler</button>
+        <button onclick="showSection('priority')">Priority</button>
+    </div>
+
+    <!-- DASHBOARD/ANALYTICS SECTION -->
+    <div id="dashboardSection" class="content-section active">
+        <h2>Analytics Dashboard</h2>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Patients</div>
+                <div class="kpi-value" id="totalTasks">12</div>
+                <div class="kpi-description">Active patients</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Pending Tasks</div>
+                <div class="kpi-value" id="pendingTasks">8</div>
+                <div class="kpi-description">Waiting to be done</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Completed Tasks</div>
+                <div class="kpi-value" id="completedTasks">24</div>
+                <div class="kpi-description">Successfully finished</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Overdue Tasks</div>
+                <div class="kpi-value" id="overdueTasks">2</div>
+                <div class="kpi-description">Past due date</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">High Priority</div>
+                <div class="kpi-value" id="highPriorityPatients">5</div>
+                <div class="kpi-description">Require immediate care</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Completion Rate</div>
+                <div class="kpi-value" id="completionRate">75%</div>
+                <div class="kpi-description">Task success rate</div>
+            </div>
+        </div>
+
+        <!-- UPCOMING TASKS LIST -->
+        <div class="upcoming-tasks">
+            <h3>📋 Upcoming Tasks</h3>
+            <div class="tasks-container">
+                <div class="task-item upcoming">
+                    <div class="task-time">09:30 AM</div>
+                    <div class="task-details">
+                        <div class="task-patient">John Doe</div>
+                        <div class="task-action">Medication - Insulin Injection</div>
+                    </div>
+                    <div class="task-status">Pending</div>
+                </div>
+
+                <div class="task-item upcoming">
+                    <div class="task-time">10:15 AM</div>
+                    <div class="task-details">
+                        <div class="task-patient">Jane Smith</div>
+                        <div class="task-action">Vitals Check - BP & Temperature</div>
+                    </div>
+                    <div class="task-status">Pending</div>
+                </div>
+
+                <div class="task-item upcoming">
+                    <div class="task-time">11:00 AM</div>
+                    <div class="task-details">
+                        <div class="task-patient">Mike Johnson</div>
+                        <div class="task-action">IV Change - Saline Solution</div>
+                    </div>
+                    <div class="task-status">Pending</div>
+                </div>
+
+                <div class="task-item upcoming">
+                    <div class="task-time">02:00 PM</div>
+                    <div class="task-details">
+                        <div class="task-patient">Sarah Williams</div>
+                        <div class="task-action">Physiotherapy - Morning Session</div>
+                    </div>
+                    <div class="task-status">Pending</div>
+                </div>
+
+                <div class="task-item upcoming">
+                    <div class="task-time">03:30 PM</div>
+                    <div class="task-details">
+                        <div class="task-patient">Robert Brown</div>
+                        <div class="task-action">Blood Test - Quarterly Check</div>
+                    </div>
+                    <div class="task-status">Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOSAGE SECTION -->
+    <div id="doseSection" class="content-section">
+        <h2>Dosage Calculator</h2>
+        
+        <div class="form-group">
+            <label for="weight">Patient Weight (kg)</label>
+            <input id="weight" type="number" placeholder="Enter patient weight in kilograms" min="0" step="0.1">
+        </div>
+
+        <button class="btn btn-primary" onclick="calculateDose()">Calculate Safe Dose</button>
+
+        <div class="result-box" id="result">Enter weight and click calculate</div>
+    </div>
+
+    <!-- SCHEDULER SECTION -->
+    <div id="taskSection" class="content-section">
+        <h2>Task Scheduler</h2>
+        
+        <div class="form-group">
+            <label for="taskPatient">Patient Name</label>
+            <select id="taskPatient" required>
+                <option value="">-- Select a patient --</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="taskType">Task Type</label>
+                <select id="taskType">
+                    <option>Medication</option>
+                    <option>IV Change</option>
+                    <option>Physiotherapy</option>
+                    <option>Vitals Check</option>
+                    <option>Blood Test</option>
+                    <option>Wound Care</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="taskTime">Scheduled Time</label>
+                <input id="taskTime" type="time">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+
+        <div class="message-box" id="conflictMsg">Ready to add tasks</div>
+
+        <!-- TASK FILTER AND SEARCH -->
+        <div class="task-controls">
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 500; color: #404854; margin-right: 10px; display: inline-block;">Filter:</label>
+                <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+                <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+                <button class="filter-btn" onclick="filterTasks('overdue')">Overdue</button>
+                <button class="btn btn-secondary" style="float: right;" onclick="downloadReport()">Report</button>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 500; color: #404854; margin-right: 10px; display: inline-block;">Search:</label>
+                <input id="taskSearch" type="text" placeholder="Enter patient name..." style="padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; width: 250px; font-size: 13px;" onkeyup="searchTask()">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 500; color: #404854; margin-right: 10px; display: inline-block;">View Tasks:</label>
+                <select id="patientTaskFilter" onchange="viewPatientTasks()" style="padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px;">
+                    <option value="">-- All Patients --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="task-list">
+            <h3>📝 Scheduled Tasks</h3>
+            <ul id="taskList" style="list-style: none; padding: 0;"></ul>
+        </div>
+    </div>
+
+    <!-- PRIORITY SECTION -->
+    <div id="prioritySection" class="content-section">
+        <h2>Patient Priority Assessment</h2>
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Determine patient priority level based on age and pain score. Age >60: +3 points | Pain >7: +4 points | Score ≥5: High Priority</p>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="age">Patient Age</label>
+                <input id="age" type="number" placeholder="Enter patient age" min="0" max="150">
+            </div>
+
+            <div class="form-group">
+                <label for="pain">Pain Score (1-10)</label>
+                <input id="pain" type="number" placeholder="Enter pain level" min="1" max="10">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="calculatePriority()">Generate Priority</button>
+
+        <div class="result-box" id="priorityResult">Enter values and click generate</div>
+
+        <!-- PRIORITY QUEUE LIST -->
+        <div class="priority-queue">
+            <h3>🚨 High Priority Patients Queue</h3>
+            <div id="priorityQueueList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                <div style="text-align: center; color: #5f6368; padding: 20px;">No high priority patients</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PATIENT REGISTRATION SECTION -->
+    <div id="patientSection" class="content-section">
+        <h2>Patient Registration</h2>
+        <p style="color: #5f6368; margin-bottom: 25px;">Register new patients into the system</p>
+
+        <div class="form-group">
+            <label for="patientName">Patient Name</label>
+            <input id="patientName" type="text" placeholder="Enter full patient name" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="patientAge">Age</label>
+                <input id="patientAge" type="number" placeholder="Enter age" min="0" max="150" required>
+            </div>
+
+            <div class="form-group">
+                <label for="patientGender">Gender</label>
+                <select id="patientGender" required>
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="patientWard">Ward/Room</label>
+                <input id="patientWard" type="text" placeholder="Enter ward/room number" required>
+            </div>
+
+            <div class="form-group">
+                <label for="patientDiagnosis">Diagnosis</label>
+                <input id="patientDiagnosis" type="text" placeholder="Enter diagnosis" required>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="registerPatient()">Register Patient</button>
+
+        <div class="message-box" id="registrationMsg">Ready to register new patients</div>
+
+        <!-- PATIENT LIST -->
+        <div class="patient-list">
+            <h3>📋 Registered Patients</h3>
+            <div id="patientListContainer" class="patients-container">
+                <div class="patient-card">
+                    <div class="patient-header">
+                        <div class="patient-name">Sample Patient</div>
+                        <div class="patient-badge">Ward: 101</div>
+                    </div>
+                    <div class="patient-info">
+                        <span>Age: 45</span> | <span>Gender: Male</span> | <span>Diagnosis: Diabetes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
